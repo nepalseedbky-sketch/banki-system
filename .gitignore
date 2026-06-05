@@ -1,0 +1,6 @@
+runtime/
+cloudflared.exe
+*.lnk
+*.zip
+*.log
+node_modules/

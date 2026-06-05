@@ -1,0 +1,1561 @@
+:root {
+  --bg: #f6f7f4;
+  --panel: #ffffff;
+  --panel-soft: #f0f4f2;
+  --ink: #1f2a2a;
+  --muted: #687673;
+  --line: #dce4df;
+  --accent: #0f766e;
+  --accent-dark: #0b5f59;
+  --warning: #a15c10;
+  --danger: #b42318;
+  --shadow: 0 16px 40px rgba(24, 38, 35, 0.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.login-screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(225, 245, 251, 0.92), rgba(255, 247, 219, 0.92) 48%, rgba(242, 249, 252, 0.96)),
+    repeating-linear-gradient(135deg, rgba(15, 76, 92, 0.05) 0 1px, transparent 1px 18px);
+}
+
+.login-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("assets/white-feather-logo-blue-gold.png") center / min(720px, 92vw) no-repeat;
+  opacity: 0.08;
+}
+
+.login-card {
+  position: relative;
+  display: grid;
+  width: min(470px, 100%);
+  gap: 15px;
+  overflow: hidden;
+  padding: 34px;
+  border: 1px solid rgba(205, 160, 62, 0.36);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(248, 253, 255, 0.95));
+  box-shadow: 0 24px 58px rgba(21, 55, 66, 0.16);
+}
+
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, #7fb8c8, #d3a649, #f3e4a2, #7fb8c8);
+}
+
+.login-card .logo-box {
+  margin: 0 auto 6px;
+}
+
+.login-card .login-logo {
+  width: 160px;
+  height: 160px;
+  border: 1px solid rgba(211, 166, 73, 0.48);
+  border-radius: 999px;
+  background: linear-gradient(145deg, #ecfbff, #fff0b9);
+  box-shadow:
+    0 14px 30px rgba(15, 76, 92, 0.2),
+    0 0 0 6px rgba(255, 255, 255, 0.76),
+    0 0 0 9px rgba(211, 166, 73, 0.16);
+}
+
+.login-card .login-logo img {
+  border-radius: inherit;
+}
+
+.login-card h1 {
+  color: #153746;
+  font-size: 25px;
+  line-height: 1.18;
+  text-align: center;
+}
+
+.login-card .eyebrow {
+  margin-top: 4px;
+  color: #0f6072;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.login-card label {
+  color: #36555c;
+}
+
+.login-card input {
+  border-color: rgba(127, 184, 200, 0.56);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.login-card input:focus {
+  border-color: #c99d3d;
+  box-shadow: 0 0 0 3px rgba(211, 166, 73, 0.2);
+}
+
+.login-card .primary-action {
+  background: linear-gradient(135deg, #0f6072, #1c7a89);
+  box-shadow: 0 10px 20px rgba(15, 96, 114, 0.22);
+}
+
+.login-card .primary-action:hover {
+  background: linear-gradient(135deg, #0b5364, #166d7d);
+}
+
+.powered-by {
+  position: relative;
+  margin: 4px 0 0;
+  padding-top: 14px;
+  color: #9c7621;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-style: italic;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.powered-by::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 88px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d3a649, transparent);
+  transform: translateX(-50%);
+}
+
+.powered-by strong {
+  color: #c0912f;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 800;
+  text-shadow: 0 1px 0 #fff3c4;
+}
+
+.login-error {
+  min-height: 20px;
+  margin: 0;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.logout-button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.app-shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 40px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.report-header {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.report-header h1 {
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.report-meta {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.logo-box {
+  display: grid;
+  place-items: center;
+  width: 118px;
+  height: 96px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(28px, 4vw, 42px);
+}
+
+h2 {
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.public-link {
+  max-width: 280px;
+  overflow: hidden;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.active-public {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.loan-rate-banner {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #9dc6bf;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #134e4a;
+  font-weight: 700;
+}
+
+.loan-rate-banner strong {
+  font-size: 18px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.summary-grid {
+  display: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.metric {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.metric span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 24px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.panel,
+.records-section,
+.activity-section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.panel {
+  padding: 18px;
+}
+
+.panel-heading {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Style the segmented button group */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;           /* allows buttons to wrap neatly if space is tight */
+  gap: 8px;                  /* spacing between buttons */
+  margin-top: 10px;
+}
+
+/* Style each segment button */
+.segment {
+  flex: 1;                   /* makes all buttons equal width */
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #f5f5f5;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+/* Hover effect */
+.segment:hover {
+  background-color: #e0e0e0;
+}
+
+/* Active button styling */
+.segment.active {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+.entry-form {
+  display: grid;
+  gap: 13px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+}
+
+input,
+select {
+  height: 42px;
+  padding: 0 12px;
+}
+
+.member-detail-line {
+  display: block;
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+textarea {
+  resize: vertical;
+  padding: 10px 12px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.check-row input {
+  width: 17px;
+  height: 17px;
+}
+
+.table-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.table-check input {
+  width: 16px;
+  height: 16px;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.13);
+}
+
+.loan-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.payment-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.opening-balance-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+}
+
+.accounting-section {
+  margin-top: 18px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+body .deposit-tick-panel #printLatePenalty,
+body .deposit-tick-panel #printAbsentPenalty {
+  display: none !important;
+}
+
+.primary-action,
+.secondary-action,
+.row-action {
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primary-action {
+  min-height: 44px;
+  background: var(--accent);
+  color: white;
+}
+
+.primary-action:hover {
+  background: var(--accent-dark);
+}
+
+.secondary-action,
+.row-action {
+  min-height: 36px;
+  padding: 0 12px;
+  background: var(--panel-soft);
+  color: var(--ink);
+}
+
+.row-actions,
+.activity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.link-button {
+  display: block;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0;
+  text-align: left;
+}
+
+.link-button:hover {
+  color: var(--accent);
+}
+
+.activity-actions {
+  justify-content: flex-end;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.inline-month-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.inline-month-control input,
+.inline-month-control select {
+  width: 140px;
+  min-height: 30px;
+  padding: 4px 8px;
+  background: var(--panel);
+}
+
+.document-preview {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.document-preview-item {
+  display: grid;
+  gap: 7px;
+  min-height: 112px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.document-preview-item strong {
+  color: var(--ink);
+}
+
+.document-preview-item img {
+  width: 100%;
+  height: 70px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: var(--panel);
+}
+
+.document-preview-item a {
+  color: var(--accent);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.danger-action {
+  color: var(--danger);
+}
+
+.records-section {
+  overflow: hidden;
+}
+
+.records-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.records-toolbar p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.search {
+  width: min(280px, 100%);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.warning-row td,
+.warning-row th {
+  color: var(--danger);
+  font-weight: 800;
+  background: #fff1f0;
+}
+
+.matured-loan-row td {
+  color: var(--danger);
+  font-weight: 800;
+  background: #fff1f0;
+}
+
+.matured-loan-row .muted {
+  color: var(--danger);
+}
+
+.summary-total-row th {
+  background: var(--panel-soft);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.deposit-tick-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfcfb;
+}
+
+.inline-tick-panel {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.deposit-tick-panel p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.deposit-tick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.deposit-month-tabs {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(58px, 1fr));
+  gap: 6px;
+}
+
+.month-tab {
+  min-height: 62px;
+  padding: 7px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+}
+
+.month-tab strong,
+.month-tab span,
+.month-tab small {
+  display: block;
+}
+
+.month-tab.active {
+  border-color: var(--accent);
+  background: var(--panel-soft);
+  color: var(--accent-dark);
+}
+
+.deposit-tick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.deposit-tick-item > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.tick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.penalty-panels {
+  display: grid;
+  gap: 10px;
+}
+
+.penalty-panel {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.penalty-panel h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.penalty-panel p {
+  margin-bottom: 10px;
+}
+
+.penalty-list {
+  display: grid;
+  gap: 7px;
+}
+
+.penalty-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 7px;
+  background: var(--panel-soft);
+}
+
+.deposit-tick-item input {
+  width: 20px;
+  height: 20px;
+}
+
+.deposit-tick-item small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.mini-empty {
+  padding: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+td strong {
+  display: block;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.loan-balance {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.activity-section {
+  margin-top: 18px;
+}
+
+.loan-summary-section {
+  margin-top: 18px;
+  overflow: hidden;
+}
+
+.loan-summary-section td strong,
+.loan-summary-section td span {
+  display: block;
+}
+
+.activity-list {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px 18px;
+}
+
+.activity-item {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 86px;
+  min-height: 28px;
+  border-radius: 999px;
+  background: var(--panel-soft);
+  color: var(--accent-dark);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.badge.loan {
+  color: var(--warning);
+}
+
+.badge.payment {
+  color: var(--danger);
+}
+
+.empty {
+  padding: 28px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(20, 30, 28, 0.45);
+}
+
+.modal-card {
+  display: grid;
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 36px);
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.loan-application-section {
+  margin-top: 18px;
+}
+
+.loan-application,
+.document-card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.application-head {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.application-head p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.application-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  margin: 16px 0;
+}
+
+.application-grid p {
+  margin-bottom: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.loan-document-preview {
+  margin: 8px 0 18px;
+}
+
+.loan-document-item {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+}
+
+.loan-document-item img {
+  width: min(320px, 100%);
+  max-height: 180px;
+  border-radius: 7px;
+  object-fit: contain;
+  background: var(--panel);
+}
+
+.loan-document-item a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.loan-document-item span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.clauses {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding-left: 22px;
+  color: var(--ink);
+}
+
+.signature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.signature-grid div {
+  padding-top: 38px;
+  border-top: 1px solid var(--ink);
+  text-align: center;
+  font-weight: 700;
+}
+
+.member-signature-grid {
+  display: none;
+}
+
+.print-brand-header {
+  display: none;
+}
+
+.accounting-print-block {
+  margin-top: 20px;
+}
+
+.empty-application {
+  display: none;
+}
+
+.printable-document {
+  display: none;
+  margin-top: 18px;
+}
+
+.document-table {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+}
+
+.document-table th,
+.document-table td {
+  white-space: normal;
+}
+
+.loan-statement-tables {
+  display: grid;
+  gap: 22px;
+  margin-top: 14px;
+}
+
+.loan-statement-block {
+  padding-top: 4px;
+  border-top: 2px solid var(--line);
+  break-inside: avoid;
+}
+
+.loan-statement-block + .loan-statement-block {
+  margin-top: 16px;
+  page-break-before: always;
+}
+
+.loan-statement-title h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.loan-statement-title p {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.balance-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.inner-balance-table {
+  width: 100%;
+  margin-top: 0;
+}
+
+.inner-balance-table th:last-child,
+.inner-balance-table td:last-child {
+  text-align: right;
+}
+
+@media (max-width: 920px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .balance-sheet-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .document-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .deposit-month-tabs {
+    grid-template-columns: repeat(4, minmax(58px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    width: min(100% - 20px, 1180px);
+    padding-top: 16px;
+  }
+
+  .topbar,
+  .report-header,
+  .records-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .report-header {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-actions {
+    justify-content: stretch;
+  }
+
+  .toolbar-actions button {
+    width: 100%;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .loan-fields,
+  .application-grid,
+  .signature-grid,
+  .row-actions,
+  .activity-actions,
+  .activity-item {
+    grid-template-columns: 1fr;
+  }
+
+  th,
+  td {
+    padding: 12px;
+  }
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  :root {
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --ink: #111111;
+    --muted: #444444;
+    --line: #cccccc;
+    --shadow: none;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .app-shell {
+    width: 100%;
+    padding: 0;
+  }
+
+  .topbar,
+  .report-header,
+  .summary-grid,
+  .loan-summary-section,
+  .records-section,
+  .activity-section {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .workspace {
+    display: block;
+  }
+
+  .panel,
+  .status-pill,
+  .topbar,
+  .reports-panel,
+  .deposit-tick-panel,
+  .loan-summary-section,
+  .search,
+  .toolbar-actions,
+  .login-screen,
+  .printable-document,
+  .loan-application-section.empty-application,
+  .row-action {
+    display: none;
+  }
+
+  .report-header {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 0 0 10px;
+    border: 0;
+    border-bottom: 2px solid #111111;
+    border-radius: 0;
+  }
+
+  .report-header h1 {
+    font-size: 22px;
+  }
+
+  .logo-box {
+    width: 96px;
+    height: 78px;
+    border-color: #777777;
+  }
+
+  .records-section,
+  .activity-section,
+  .metric {
+    border: 1px solid var(--line);
+  }
+
+  .records-toolbar {
+    padding: 12px 0;
+  }
+
+  th,
+  td {
+    padding: 9px;
+    white-space: normal;
+  }
+
+  th:last-child,
+  td:last-child {
+    display: none;
+  }
+
+  .activity-item {
+    grid-template-columns: 95px 1fr auto;
+    box-shadow: none;
+  }
+
+  .loan-application,
+  .document-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .application-head {
+    grid-template-columns: 96px 1fr;
+  }
+
+  .application-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+  }
+
+  .clauses {
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  body.print-loan-only .report-header,
+  body.print-loan-only .summary-grid,
+  body.print-loan-only .workspace,
+  body.print-loan-only .activity-section,
+  body.print-loan-only .statement-section,
+  body.print-loan-only .saving-statement-section,
+  body.print-loan-only .receipt-section,
+  body.print-loan-only .deposit-due-section,
+  body.print-loan-only .monthly-collection-section,
+  body.print-loan-only .late-penalty-section,
+  body.print-loan-only .absent-penalty-section,
+  body.print-loan-only .accounting-section {
+    display: none;
+  }
+
+  body.print-loan-only .loan-application-section {
+    display: block !important;
+    margin-top: 0;
+  }
+
+  body.print-statement-only .report-header,
+  body.print-statement-only .summary-grid,
+  body.print-statement-only .workspace,
+  body.print-statement-only .activity-section,
+  body.print-statement-only .loan-application-section,
+  body.print-statement-only .saving-statement-section,
+  body.print-statement-only .receipt-section,
+  body.print-statement-only .deposit-due-section,
+  body.print-statement-only .monthly-collection-section,
+  body.print-statement-only .late-penalty-section,
+  body.print-statement-only .absent-penalty-section,
+  body.print-statement-only .accounting-section {
+    display: none;
+  }
+
+  body.print-statement-only .statement-section {
+    display: block;
+    margin-top: 0;
+  }
+
+  body.print-saving-statement-only .report-header,
+  body.print-saving-statement-only .summary-grid,
+  body.print-saving-statement-only .workspace,
+  body.print-saving-statement-only .activity-section,
+  body.print-saving-statement-only .loan-application-section,
+  body.print-saving-statement-only .statement-section,
+  body.print-saving-statement-only .receipt-section,
+  body.print-saving-statement-only .deposit-due-section,
+  body.print-saving-statement-only .monthly-collection-section,
+  body.print-saving-statement-only .late-penalty-section,
+  body.print-saving-statement-only .absent-penalty-section,
+  body.print-saving-statement-only .accounting-section {
+    display: none;
+  }
+
+  body.print-saving-statement-only .saving-statement-section {
+    display: block;
+    margin-top: 0;
+  }
+
+  body.print-receipt-only .report-header,
+  body.print-receipt-only .summary-grid,
+  body.print-receipt-only .workspace,
+  body.print-receipt-only .activity-section,
+  body.print-receipt-only .loan-application-section,
+  body.print-receipt-only .statement-section,
+  body.print-receipt-only .saving-statement-section,
+  body.print-receipt-only .deposit-due-section,
+  body.print-receipt-only .monthly-collection-section {
+    display: none;
+  }
+
+  body.print-receipt-only .receipt-section {
+    display: block;
+    margin-top: 0;
+  }
+
+  body.print-deposit-due-only .report-header,
+  body.print-deposit-due-only .summary-grid,
+  body.print-deposit-due-only .workspace,
+  body.print-deposit-due-only .activity-section,
+  body.print-deposit-due-only .loan-application-section,
+  body.print-deposit-due-only .statement-section,
+  body.print-deposit-due-only .saving-statement-section,
+  body.print-deposit-due-only .receipt-section,
+  body.print-deposit-due-only .monthly-collection-section,
+  body.print-deposit-due-only .late-penalty-section,
+  body.print-deposit-due-only .absent-penalty-section,
+  body.print-deposit-due-only .accounting-section {
+    display: none;
+  }
+
+  body.print-deposit-due-only .deposit-due-section {
+    display: block !important;
+    margin-top: 0;
+  }
+
+  body.print-monthly-collection-only .report-header,
+  body.print-monthly-collection-only .summary-grid,
+  body.print-monthly-collection-only .workspace,
+  body.print-monthly-collection-only .activity-section,
+  body.print-monthly-collection-only .loan-application-section,
+  body.print-monthly-collection-only .statement-section,
+  body.print-monthly-collection-only .saving-statement-section,
+  body.print-monthly-collection-only .receipt-section,
+  body.print-monthly-collection-only .deposit-due-section,
+  body.print-monthly-collection-only .late-penalty-section,
+  body.print-monthly-collection-only .absent-penalty-section,
+  body.print-monthly-collection-only .accounting-section {
+    display: none;
+  }
+
+  body.print-monthly-collection-only .monthly-collection-section {
+    display: block;
+    margin-top: 0;
+  }
+
+  body.print-accounting-only .report-header,
+  body.print-accounting-only .summary-grid,
+  body.print-accounting-only .workspace,
+  body.print-accounting-only .activity-section,
+  body.print-accounting-only .loan-application-section,
+  body.print-accounting-only .statement-section,
+  body.print-accounting-only .saving-statement-section,
+  body.print-accounting-only .receipt-section,
+  body.print-accounting-only .deposit-due-section,
+  body.print-accounting-only .monthly-collection-section,
+  body.print-accounting-only .late-penalty-section,
+  body.print-accounting-only .absent-penalty-section {
+    display: none;
+  }
+
+  body.print-accounting-only .accounting-section {
+    display: block;
+    margin-top: 0;
+  }
+
+  body.print-accounting-only .screen-only,
+  body.print-accounting-only .opening-balance-form,
+  body.print-accounting-only .accounting-section > .document-card > .application-head,
+  body.print-accounting-only .accounting-section > .document-card > .muted,
+  body.print-accounting-only .accounting-print-block.admin-only {
+    display: none !important;
+  }
+
+  body.print-accounting-only .accounting-print-block {
+    display: block;
+    padding-top: 0;
+    break-before: page;
+    page-break-before: always;
+    break-inside: auto;
+  }
+
+  body.print-accounting-only .opening-balance-form + .accounting-print-block {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
+  body.print-accounting-only .accounting-print-block h3 {
+    margin: 7mm 0 8px;
+    padding: 8px 10px;
+    border-left: 5px solid #0f6072;
+    border-bottom: 1px solid #c9a13c;
+    background: #f3f9fb;
+    color: #123946;
+    font-size: 18px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body.print-accounting-only .print-brand-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 22mm;
+    padding: 4mm 5mm;
+    border-bottom: 2px solid #c9a13c;
+    background: linear-gradient(90deg, #eef8fb, #fff7dd);
+    color: #123946;
+    break-inside: avoid;
+  }
+
+  body.print-accounting-only .print-brand-header img {
+    width: 28mm;
+    height: 22mm;
+    object-fit: contain;
+    display: block;
+  }
+
+  body.print-accounting-only .print-brand-header strong {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  body.print-accounting-only .print-brand-header span {
+    display: block;
+    margin-top: 3px;
+    color: #4f6267;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  body.print-accounting-only .document-table {
+    width: 100%;
+    margin-top: 8px;
+    break-inside: auto;
+  }
+
+  body.print-accounting-only .document-table th:last-child,
+  body.print-accounting-only .document-table td:last-child {
+    display: table-cell;
+  }
+
+  body.print-accounting-only .member-signature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 12mm;
+    break-inside: avoid;
+  }
+
+  body.print-accounting-only .member-signature-grid div {
+    padding-top: 34px;
+    border-top: 1px solid #111111;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  body.print-accounting-only .signature-cell {
+    min-width: 160px;
+    height: 36px;
+    border-bottom: 1px solid #111111;
+  }
+
+  body.print-late-penalty-only .report-header,
+  body.print-late-penalty-only .summary-grid,
+  body.print-late-penalty-only .workspace,
+  body.print-late-penalty-only .activity-section,
+  body.print-late-penalty-only .loan-application-section,
+  body.print-late-penalty-only .statement-section,
+  body.print-late-penalty-only .saving-statement-section,
+  body.print-late-penalty-only .receipt-section,
+  body.print-late-penalty-only .deposit-due-section,
+  body.print-late-penalty-only .monthly-collection-section,
+  body.print-late-penalty-only .absent-penalty-section,
+  body.print-late-penalty-only .accounting-section {
+    display: none;
+  }
+
+  body.print-late-penalty-only .late-penalty-section {
+    display: block;
+    margin-top: 0;
+  }
+
+  body.print-absent-penalty-only .report-header,
+  body.print-absent-penalty-only .summary-grid,
+  body.print-absent-penalty-only .workspace,
+  body.print-absent-penalty-only .activity-section,
+  body.print-absent-penalty-only .loan-application-section,
+  body.print-absent-penalty-only .statement-section,
+  body.print-absent-penalty-only .saving-statement-section,
+  body.print-absent-penalty-only .receipt-section,
+  body.print-absent-penalty-only .deposit-due-section,
+  body.print-absent-penalty-only .monthly-collection-section,
+  body.print-absent-penalty-only .late-penalty-section,
+  body.print-absent-penalty-only .accounting-section {
+    display: none;
+  }
+
+  body.print-absent-penalty-only .absent-penalty-section {
+    display: block;
+    margin-top: 0;
+  }
+}

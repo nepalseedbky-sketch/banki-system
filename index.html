@@ -1,0 +1,980 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Banki - Loan and Deposit System</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section class="login-screen" id="loginScreen">
+      <form class="login-card" id="loginForm">
+        <div class="logo-box login-logo"><img src="assets/white-feather-logo-blue-gold.png" alt="White Feathers logo" /></div>
+        <p class="eyebrow">White Feathers Login</p>
+        <h1>White Feathers Saving and Credit Cooperative Society</h1>
+        <label>
+          Company
+          <select id="companySelect" autocomplete="organization">
+            <option value="white-feathers">White Feathers Saving and Credit Cooperative Society</option>
+            <option value="hamro-lagani-kosh">Hamro Lagani Kosh Saving and Credit Cooperative Society</option>
+          </select>
+        </label>
+        <label>
+          Login ID
+          <input id="loginId" type="text" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input id="loginPassword" type="password" autocomplete="current-password" required />
+        </label>
+        <p class="muted">Admin can edit, delete, backdate, and print reports. User can enter today's normal transactions only.</p>
+        <p class="login-error" id="loginError"></p>
+        <button class="primary-action" type="submit">Login</button>
+        <p class="powered-by">Powered by <strong>YKB</strong></p>
+      </form>
+    </section>
+
+    <main class="app-shell hidden" id="appShell">
+      <section class="report-header">
+        <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+        <div>
+          <p class="eyebrow">Loan and EMI Report</p>
+          <h1>White Feathers Saving and Credit Cooperative Society</h1>
+          <p class="report-meta">Issued by Admin | Report date: <span id="reportDate">2026-05-11</span></p>
+        </div>
+      </section>
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Banki System</p>
+          <h1>Loan and Deposit Desk</h1>
+        </div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="roleLabel">Admin</span>
+          <button class="secondary-action admin-only" id="publicHostToggle" type="button">Public Host Off</button>
+          <a class="public-link hidden" id="publicHostLink" href="#" target="_blank" rel="noopener">Public link</a>
+          <button class="logout-button" id="refreshAppButton" type="button">Refresh App</button>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="Account summary">
+        <article class="metric">
+          <span>Total Deposits</span>
+          <strong id="totalDeposits">Rs. 0</strong>
+        </article>
+        <article class="metric">
+          <span>Outstanding Loans</span>
+          <strong id="totalLoans">Rs. 0</strong>
+        </article>
+        <article class="metric">
+          <span>Interest Due</span>
+          <strong id="interestDue">Rs. 0</strong>
+        </article>
+        <article class="metric">
+          <span>Active Customers</span>
+          <strong id="customerCount">0</strong>
+        </article>
+        <article class="metric">
+          <span>Deposit Due Members</span>
+          <strong id="depositDueCount">0</strong>
+        </article>
+        <article class="metric">
+          <span>Cash Balance</span>
+          <strong id="cashBalance">Rs. 0</strong>
+        </article>
+        <article class="metric">
+          <span>Bank Balance</span>
+          <strong id="bankBalance">Rs. 0</strong>
+        </article>
+        <article class="metric">
+          <span>Last Loan Closed</span>
+          <strong id="lastLoanClosedDate">No loan closed yet</strong>
+        </article>
+        <article class="metric">
+          <span>Recently Updated By</span>
+          <strong id="lastUpdatedBy">-</strong>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel">
+          <div class="panel-heading">
+            <h2>New Entry</h2>
+            <div class="segmented" role="tablist" aria-label="Entry type">
+              <button class="segment active" data-mode="deposit" type="button">Deposit</button>
+              <button class="segment" data-mode="loan" type="button">Loan</button>
+              <button class="segment" data-mode="payment" type="button">Payment</button>
+              <button class="segment" data-mode="loanClose" type="button">Loan Close/Edit</button>
+              <button class="segment" data-mode="journal" type="button">Journal</button>
+              <button class="segment" data-mode="expense" type="button">Expense</button>
+              <button class="segment" data-mode="cashToBank" type="button">Cash to Bank</button>
+            </div>
+          </div>
+
+          <form id="entryForm" class="entry-form">
+            <label id="customerNameField">
+              Member name
+              <select id="memberSelect" name="memberId" required>
+                <option value="">Select existing member</option>
+              </select>
+              <input id="customerName" name="customerName" type="hidden" />
+              <small id="selectedMemberDetails" class="member-detail-line">Select a member to link the loan or EMI payment.</small>
+            </label>
+
+            <label id="accountNumberField">
+              Account number
+              <input id="accountNumber" name="accountNumber" type="text" placeholder="Auto assigned by system" readonly />
+            </label>
+
+            <label id="amountField">
+              Amount
+              <input id="amount" name="amount" type="number" min="1" step="1" placeholder="0" required />
+            </label>
+
+            <div id="depositTickPanel" class="deposit-tick-panel inline-tick-panel">
+              <div>
+                <h2>Monthly Deposit Tick</h2>
+                <p>Tick member to deposit monthly amount directly.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button class="secondary-action" id="printLatePenalty" type="button">Print Late Penalty</button>
+                <button class="secondary-action" id="printAbsentPenalty" type="button">Print Absent Penalty</button>
+              </div>
+              <div id="depositMonthTabs" class="deposit-month-tabs"></div>
+              <div id="depositTickList" class="deposit-tick-list"></div>
+            </div>
+
+            <label id="transactionDateField" class="admin-only">
+              Transaction date
+              <input id="transactionDate" name="transactionDate" type="date" />
+            </label>
+
+            <div id="holderFields" class="holder-fields hidden">
+              <h3>Holder Details</h3>
+              <label>
+                Member number
+                <input id="memberNumber" name="memberNumber" type="text" placeholder="e.g. WF-M-001" />
+              </label>
+
+              <label>
+                Phone number
+                <input id="phoneNumber" name="phoneNumber" type="text" placeholder="98XXXXXXXX" />
+              </label>
+
+              <label>
+                Holder address
+                <input id="holderAddress" name="holderAddress" type="text" placeholder="Ward / Municipality / District" />
+              </label>
+
+              <label>
+                Citizenship number
+                <input id="holderCitizenship" name="holderCitizenship" type="text" placeholder="Citizenship / ID number" />
+              </label>
+
+              <label>
+                Nominee / family contact
+                <input id="nomineeName" name="nomineeName" type="text" placeholder="Nominee or family contact" />
+              </label>
+
+              <label>
+                Monthly deposit
+                <input id="fixedDepositAmount" name="fixedDepositAmount" type="number" min="0" step="1" placeholder="Monthly saving amount" />
+              </label>
+
+              <label>
+                Monthly deposit due day
+                <input id="depositDueDay" name="depositDueDay" type="number" min="1" max="31" step="1" value="10" />
+              </label>
+
+              <label>
+                Monthly penalty
+                <input id="depositPenaltyAmount" name="depositPenaltyAmount" type="number" min="0" step="1" value="100" />
+              </label>
+            </div>
+
+            <div id="loanFields" class="loan-fields hidden">
+              <label>
+                Interest rate (% yearly)
+                <input id="interestRate" name="interestRate" type="number" min="0" step="0.1" value="12" />
+              </label>
+
+              <label>
+                Term (months)
+                <input id="termMonths" name="termMonths" type="number" min="1" step="1" value="12" />
+              </label>
+
+              <label>
+                Loan purpose
+                <input id="loanPurpose" name="loanPurpose" type="text" placeholder="Business, agriculture, education" />
+              </label>
+
+              <label>
+                Borrower address
+                <input id="borrowerAddress" name="borrowerAddress" type="text" placeholder="Ward / Municipality / District" />
+              </label>
+
+              <label>
+                Citizenship number
+                <input id="citizenshipNumber" name="citizenshipNumber" type="text" placeholder="Citizenship / ID number" />
+              </label>
+
+              <label>
+                Collateral / security
+                <input id="collateral" name="collateral" type="text" placeholder="Land, guarantor, documents, etc." />
+              </label>
+
+              <label>
+                Guarantor name
+                <input id="guarantorName" name="guarantorName" type="text" placeholder="Optional guarantor" />
+              </label>
+
+              <label>
+                Loan issue date
+                <input id="loanIssueDate" name="loanIssueDate" type="date" />
+              </label>
+
+            </div>
+
+            <div id="paymentFields" class="payment-fields hidden">
+              <label>
+                EMI paid date
+                <input id="emiPaidDate" name="emiPaidDate" type="date" />
+              </label>
+              <label>
+                Payment received in
+                <select id="paymentMethod" name="paymentMethod">
+                  <option value="cash">Cash</option>
+                  <option value="bank">Bank</option>
+                </select>
+              </label>
+              <label>
+                Loan penalty / fine
+                <input id="loanPaymentPenalty" name="loanPaymentPenalty" type="number" min="0" step="1" value="0" />
+              </label>
+
+            </div>
+
+            <div id="loanCloseFields" class="payment-fields hidden">
+              <label>
+                Close date
+                <input id="loanCloseDate" name="loanCloseDate" type="date" />
+              </label>
+              <label>
+                Loan closing received in
+                <select id="loanCloseMethod" name="loanCloseMethod">
+                  <option value="cash">Cash</option>
+                  <option value="bank">Bank</option>
+                </select>
+              </label>
+              <label>
+                Extra closing charge / penalty
+                <input id="loanCloseCharge" name="loanCloseCharge" type="number" min="0" step="1" value="0" />
+              </label>
+              <label>
+                Discount given
+                <input id="loanCloseDiscount" name="loanCloseDiscount" type="number" min="0" step="1" value="0" />
+              </label>
+            </div>
+
+            <div id="journalFields" class="payment-fields hidden">
+              <label>
+                Voucher number
+                <input id="voucherNumber" name="voucherNumber" type="text" readonly />
+              </label>
+              <label>
+                Account head
+                <input id="journalHead" name="journalHead" type="text" placeholder="e.g. Service fee, stationery" />
+              </label>
+              <label>
+                Description
+                <input id="journalDescription" name="journalDescription" type="text" placeholder="Voucher description" />
+              </label>
+              <label>
+                Debit amount
+                <input id="journalDebit" name="journalDebit" type="number" min="0" step="1" />
+              </label>
+              <label>
+                Credit amount
+                <input id="journalCredit" name="journalCredit" type="number" min="0" step="1" />
+              </label>
+            </div>
+
+            <div id="expenseFields" class="payment-fields hidden">
+              <label>
+                Expense category
+                <select id="expenseCategory" name="expenseCategory">
+                  <option value="Miscellaneous Expenses">Miscellaneous Expenses</option>
+                  <option value="Staff Welfare Expenses">Staff Welfare Expenses</option>
+                  <option value="Food Expenses">Food Expenses</option>
+                  <option value="Travelling Expenses">Travelling Expenses</option>
+                  <option value="AGM Expenses">AGM Expenses</option>
+                  <option value="Stationary Expenses">Stationary Expenses</option>
+                </select>
+              </label>
+              <label>
+                Expense voucher number
+                <input id="expenseVoucherNumber" name="expenseVoucherNumber" type="text" readonly />
+              </label>
+            </div>
+
+            <div id="cashToBankFields" class="payment-fields hidden">
+              <label>
+                Transfer voucher number
+                <input id="cashToBankVoucherNumber" name="cashToBankVoucherNumber" type="text" readonly />
+              </label>
+            </div>
+
+            <label id="noteField">
+              Note
+              <textarea id="note" name="note" rows="3" placeholder="Optional record note"></textarea>
+            </label>
+
+            <button class="primary-action" type="submit" id="submitButton">Add Deposit</button>
+          </form>
+        </aside>
+
+        <section class="records-section">
+          <div class="records-toolbar">
+            <div>
+              <h2>Member Profiles</h2>
+              <p>Account holder information is kept only here and in New Member creation.</p>
+            </div>
+            <button class="secondary-action" id="newMemberButton" type="button">New Member</button>
+            <input id="searchInput" class="search" type="search" placeholder="Search name or account" />
+          </div>
+
+          <form id="memberSetupForm" class="member-setup-form hidden">
+            <label>
+              Edit existing member
+              <select id="setupEditMemberSelect">
+                <option value="">New member / choose member to edit</option>
+              </select>
+            </label>
+            <label>
+              Member name
+              <input id="setupMemberName" name="setupMemberName" type="text" placeholder="Member full name" />
+            </label>
+            <label>
+              Member number
+              <input id="setupMemberNumber" name="setupMemberNumber" type="text" />
+            </label>
+            <label>
+              Account number
+              <input id="setupAccountNumber" name="setupAccountNumber" type="text" readonly />
+            </label>
+            <label>
+              Phone
+              <input id="setupPhoneNumber" name="setupPhoneNumber" type="text" />
+            </label>
+            <label>
+              Address
+              <input id="setupAddress" name="setupAddress" type="text" />
+            </label>
+            <label>
+              Citizenship number
+              <input id="setupCitizenship" name="setupCitizenship" type="text" />
+            </label>
+            <label>
+              Guardian / nominee details
+              <input id="setupNominee" name="setupNominee" type="text" />
+            </label>
+            <label>
+              Member photo
+              <input id="setupMemberPhoto" name="setupMemberPhoto" type="file" accept="image/*" />
+            </label>
+            <label>
+              Citizenship document
+              <input id="setupCitizenshipDocument" name="setupCitizenshipDocument" type="file" accept="image/*,.pdf" />
+            </label>
+            <label>
+              Other document
+              <input id="setupOtherDocument" name="setupOtherDocument" type="file" accept="image/*,.pdf" />
+            </label>
+            <div id="setupDocumentPreview" class="document-preview"></div>
+            <label>
+              Monthly deposit
+              <input id="setupMonthlyDeposit" name="setupMonthlyDeposit" type="number" min="1" step="1" value="1500" />
+            </label>
+            <div class="toolbar-actions">
+              <button class="primary-action" type="submit">Save Member</button>
+              <button class="secondary-action" id="cancelMemberSetup" type="button">Cancel</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Account</th>
+                  <th>Phone</th>
+                  <th>Address</th>
+                  <th>Deposits</th>
+                  <th>This Month</th>
+                  <th>Penalty</th>
+                  <th>Principal</th>
+                  <th>Interest</th>
+                  <th>Total Due</th>
+                  <th>EMI</th>
+                  <th>EMI Paid Date</th>
+                  <th>Last Activity</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="customerTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="activity-section">
+        <div class="records-toolbar">
+          <div>
+            <h2>Recent Transactions</h2>
+            <p>Saved in this browser for quick office use.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="secondary-action" id="printReport" type="button">Print / Save PDF</button>
+            <button class="secondary-action" id="printLoanApplication" type="button">Print Loan Application</button>
+            <button class="secondary-action" id="printMonthlyCollection" type="button">Monthly Deposit Collection</button>
+            <label class="inline-month-control">
+              Due month (Nepali BS)
+              <select id="depositDueMonth"></select>
+            </label>
+            <button class="secondary-action" id="printDepositDue" type="button">Print Deposit Due</button>
+            <button class="secondary-action" id="printAccountingReports" type="button">Print Accounting Reports</button>
+            <button class="secondary-action danger-action" id="resetData" type="button">Clear Demo Data</button>
+          </div>
+        </div>
+        <div id="activityList" class="activity-list"></div>
+      </section>
+
+      <section class="loan-summary-section">
+        <div class="records-toolbar">
+          <div>
+            <h2>Summary of Loan Holders</h2>
+            <p>Loan maturity, returned amount, and remaining balance by borrower.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Loan Holder</th>
+                <th>Maturity Period</th>
+                <th>Loan Amount</th>
+                <th>Interest</th>
+                <th>Interest Receivable</th>
+                <th>Penalty</th>
+                <th>Total Loan Returned</th>
+                <th>Outstanding Principal</th>
+                <th>Remaining Month for Maturity</th>
+              </tr>
+            </thead>
+            <tbody id="loanHolderSummary"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="reports-panel">
+        <div>
+          <h2>Accounting Opening Balance</h2>
+          <p>Admin can edit previous year shareholder equity and retained earnings here. These balances carry forward into the balance sheet.</p>
+        </div>
+        <button class="secondary-action" id="printAccountingReportsMain" type="button">Print Accounting Reports</button>
+      </section>
+
+      <section class="loan-application-section" id="loanApplicationSection">
+        <div class="loan-application" id="loanApplication">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Loan Application and Agreement</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Date: <span data-loan-field="issueDate">-</span></p>
+            </div>
+          </div>
+
+          <div class="loan-rate-banner">
+            Interest Rate Applied: <strong data-loan-field="interestRate">-</strong>
+          </div>
+
+          <div class="application-grid">
+            <p><strong>Borrower:</strong> <span data-loan-field="name">-</span></p>
+            <p><strong>Account:</strong> <span data-loan-field="account">-</span></p>
+            <p><strong>Member No.:</strong> <span data-loan-field="memberNumber">-</span></p>
+            <p><strong>Phone:</strong> <span data-loan-field="phoneNumber">-</span></p>
+            <p><strong>Address:</strong> <span data-loan-field="address">-</span></p>
+            <p><strong>Citizenship No.:</strong> <span data-loan-field="citizenship">-</span></p>
+            <p><strong>Citizenship Document:</strong> <span data-loan-field="citizenshipDocumentName">-</span></p>
+            <p><strong>Loan Amount:</strong> <span data-loan-field="amount">-</span></p>
+            <p><strong>Interest Rate Applied:</strong> <span data-loan-field="interestRate">-</span></p>
+            <p><strong>Interest:</strong> <span data-loan-field="interest">-</span></p>
+            <p><strong>Term:</strong> <span data-loan-field="term">-</span></p>
+            <p><strong>EMI:</strong> <span data-loan-field="emi">-</span></p>
+            <p><strong>EMI Principal:</strong> <span data-loan-field="emiPrincipal">-</span></p>
+            <p><strong>EMI Interest:</strong> <span data-loan-field="emiInterest">-</span></p>
+            <p><strong>Purpose:</strong> <span data-loan-field="purpose">-</span></p>
+            <p><strong>Collateral:</strong> <span data-loan-field="collateral">-</span></p>
+            <p><strong>Guarantor:</strong> <span data-loan-field="guarantor">-</span></p>
+          </div>
+
+          <div id="loanCitizenshipDocumentPreview" class="loan-document-preview"></div>
+
+          <h3>Borrower Declaration and Loan Clauses</h3>
+          <ol class="clauses">
+            <li>The borrower confirms that all details and documents submitted for this loan are true, complete, and belong to the borrower.</li>
+            <li>The loan shall be used only for the stated purpose and in accordance with the society's approved loan policy, member rules, and applicable Nepalese law.</li>
+            <li>The borrower agrees to repay principal, interest, EMI, fees, and any approved charges within the agreed schedule.</li>
+            <li>The society may verify member identity, source of income, collateral, guarantor details, and repayment capacity before and after loan approval.</li>
+            <li>The borrower agrees that approved collateral, guarantor obligations, and other approved security may be used for recovery if the loan becomes overdue, subject to applicable law and society policy.</li>
+            <li>The borrower shall inform the society immediately if address, phone number, income source, business, or repayment capacity changes materially.</li>
+            <li>Overdue loans may be followed up, restructured, classified, provisioned, reported, or recovered as required by cooperative directives, internal procedures, and applicable Nepalese law.</li>
+            <li>The borrower and guarantor consent to record keeping, lawful reporting, inspection, audit, and regulatory review by the competent authority.</li>
+            <li>Anti-money-laundering and counter-terrorist-financing checks may be performed, and suspicious or legally reportable activity may be handled under applicable directives and law.</li>
+            <li>This printed form is a working template. Final approval, stamping, signatures, and legal enforceability depend on the society's bylaws, approved procedures, and applicable law.</li>
+          </ol>
+
+          <div class="signature-grid">
+            <div>Borrower Signature</div>
+            <div>Guarantor Signature</div>
+            <div>Approved / Issued by Admin</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="statement-section printable-document" id="statementSection">
+        <div class="document-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Loan Holder Statement</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Date: <span data-statement-field="date">-</span></p>
+            </div>
+          </div>
+          <div class="application-grid">
+            <p><strong>Name:</strong> <span data-statement-field="name">-</span></p>
+            <p><strong>Account:</strong> <span data-statement-field="account">-</span></p>
+            <p><strong>Remaining Principal:</strong> <span data-statement-field="principal">-</span></p>
+            <p><strong>Remaining Interest:</strong> <span data-statement-field="interest">-</span></p>
+            <p><strong>Remaining Penalty:</strong> <span data-statement-field="penaltyDue">-</span></p>
+            <p><strong>Total Due:</strong> <span data-statement-field="totalDue">-</span></p>
+            <p><strong>EMI:</strong> <span data-statement-field="emi">-</span></p>
+            <p><strong>Last EMI Paid:</strong> <span data-statement-field="lastEmi">-</span></p>
+          </div>
+          <div id="statementTables" class="loan-statement-tables"></div>
+          <div class="signature-grid">
+            <div>Member Signature</div>
+            <div>Prepared by Admin</div>
+            <div>Authorized Signature</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="saving-statement-section printable-document" id="savingStatementSection">
+        <div class="document-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Deposit Account Statement</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Date: <span data-saving-field="date">-</span></p>
+            </div>
+          </div>
+          <div class="application-grid">
+            <p><strong>Name:</strong> <span data-saving-field="name">-</span></p>
+            <p><strong>Account:</strong> <span data-saving-field="account">-</span></p>
+            <p><strong>Total Deposit Balance:</strong> <span data-saving-field="deposits">-</span></p>
+            <p><strong>Deposit Collected:</strong> <span data-saving-field="depositCollected">-</span></p>
+            <p><strong>Late / Penalty Collected:</strong> <span data-saving-field="penaltyCollected">-</span></p>
+          </div>
+          <table class="document-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Deposit</th>
+                <th>Method</th>
+                <th>Late / Penalty</th>
+                <th>Total</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody id="savingStatementRows"></tbody>
+          </table>
+          <div class="signature-grid">
+            <div>Member Signature</div>
+            <div>Prepared by Admin</div>
+            <div>Authorized Signature</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="receipt-section printable-document" id="receiptSection">
+        <div class="document-card receipt-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">EMI Receipt Voucher</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Receipt No: <span data-receipt-field="receiptNo">-</span></p>
+            </div>
+          </div>
+          <div class="application-grid">
+            <p><strong>Date:</strong> <span data-receipt-field="date">-</span></p>
+            <p><strong>EMI Paid Date:</strong> <span data-receipt-field="emiDate">-</span></p>
+            <p><strong>Received From:</strong> <span data-receipt-field="name">-</span></p>
+            <p><strong>Account:</strong> <span data-receipt-field="account">-</span></p>
+            <p><strong>Received In:</strong> <span data-receipt-field="method">-</span></p>
+            <p><strong>Amount Received:</strong> <span data-receipt-field="amount">-</span></p>
+            <p><strong>Fine / Penalty:</strong> <span data-receipt-field="loanPenalty">-</span></p>
+            <p><strong>Remaining Principal:</strong> <span data-receipt-field="principal">-</span></p>
+            <p><strong>Remaining Interest:</strong> <span data-receipt-field="interest">-</span></p>
+            <p><strong>Total Due:</strong> <span data-receipt-field="totalDue">-</span></p>
+            <p><strong>Note:</strong> <span data-receipt-field="note">-</span></p>
+          </div>
+          <div class="signature-grid">
+            <div>Received By</div>
+            <div>Paid By</div>
+            <div>Authorized Signature</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="modal-backdrop hidden" id="depositConfirmModal">
+        <form class="modal-card" id="depositConfirmForm">
+          <h2>Confirm Monthly Deposit</h2>
+          <p id="depositConfirmMember" class="muted">Member</p>
+          <label>
+            Deposit date (Nepali BS)
+            <input id="confirmDepositDate" name="confirmDepositDate" type="text" placeholder="2083/02/14" inputmode="numeric" />
+            <small id="confirmDepositDateNepali" class="member-detail-line">Use YYYY/MM/DD in Nepali date.</small>
+          </label>
+          <label>
+            Deposit amount
+            <input id="confirmDepositAmount" name="confirmDepositAmount" type="number" min="1" step="1" />
+          </label>
+          <label>
+            Deposit method
+            <select id="confirmDepositMethod" name="confirmDepositMethod">
+              <option value="cash">Cash</option>
+              <option value="bank">Bank</option>
+            </select>
+          </label>
+          <label>
+            Late / penalty amount
+            <input id="confirmLateFine" name="confirmLateFine" type="number" min="0" step="1" value="0" />
+          </label>
+          <p class="muted">Use Rs. 50 if the deposit is more than 30 days late.</p>
+          <label class="check-row">
+            <input id="confirmAbsent" name="confirmAbsent" type="checkbox" />
+            Mark absent
+          </label>
+          <label>
+            Absent date (Nepali BS)
+            <input id="confirmAbsentDate" name="confirmAbsentDate" type="text" placeholder="2083/02/14" inputmode="numeric" />
+            <small id="confirmAbsentDateNepali" class="member-detail-line">Use YYYY/MM/DD in Nepali date.</small>
+          </label>
+          <label>
+            Remarks
+            <textarea id="confirmDepositNote" name="confirmDepositNote" rows="2"></textarea>
+          </label>
+          <div class="toolbar-actions">
+            <button class="primary-action" type="submit">Save Deposit</button>
+            <button class="secondary-action" id="cancelDepositConfirm" type="button">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <section class="deposit-due-section printable-document" id="depositDueSection">
+        <div class="document-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Monthly Deposit Collection and Due Report</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Month: <span id="depositDueReportMonth">-</span> | Date: <span id="depositDueReportDate">-</span></p>
+            </div>
+          </div>
+          <table class="document-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Account</th>
+                <th>Monthly Deposit</th>
+                <th>Status</th>
+                <th>Paid Date</th>
+                <th>Method</th>
+                <th>Collected</th>
+                <th>Late / Penalty</th>
+                <th>Remaining</th>
+              </tr>
+            </thead>
+            <tbody id="depositDueRows"></tbody>
+          </table>
+          <div class="signature-grid">
+            <div>Prepared by Admin</div>
+            <div>Checked By</div>
+            <div>Authorized Signature</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="monthly-collection-section printable-document" id="monthlyCollectionSection">
+        <div class="document-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Monthly Deposit Collection Statement</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Month: <span id="monthlyCollectionMonth">-</span> | Date: <span id="monthlyCollectionDate">-</span></p>
+            </div>
+          </div>
+          <table class="document-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Account</th>
+                <th>Monthly Deposit</th>
+                <th>Status</th>
+                <th>Paid Date</th>
+                <th>Method</th>
+                <th>Collected</th>
+                <th>Late / Penalty</th>
+                <th>Remaining</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyCollectionRows"></tbody>
+          </table>
+          <div class="signature-grid">
+            <div>Prepared by Admin</div>
+            <div>Checked By</div>
+            <div>Authorized Signature</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="late-penalty-section printable-document" id="latePenaltySection">
+        <div class="document-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Late Deposit Penalty Statement</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Date: <span id="latePenaltyReportDate">-</span></p>
+            </div>
+          </div>
+          <table class="document-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Account</th>
+                <th>Monthly Deposit</th>
+                <th>Due Date</th>
+                <th>Penalty</th>
+              </tr>
+            </thead>
+            <tbody id="latePenaltyRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="absent-penalty-section printable-document" id="absentPenaltySection">
+        <div class="document-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Absent Penalty Statement</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Date: <span id="absentPenaltyReportDate">-</span></p>
+            </div>
+          </div>
+          <table class="document-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Account</th>
+                <th>Absent Date</th>
+                <th>Month</th>
+                <th>Collected Amount</th>
+                <th>Penalty</th>
+              </tr>
+            </thead>
+            <tbody id="absentPenaltyRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="accounting-section" id="accountingSection">
+        <div class="document-card">
+          <div class="application-head">
+            <div class="logo-box"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /></div>
+            <div>
+              <p class="eyebrow">Internal Accounting Reports</p>
+              <h2>White Feathers Saving and Credit Cooperative Society</h2>
+              <p>Issued by Admin | Date: <span id="accountingReportDate">-</span></p>
+            </div>
+          </div>
+          <p class="muted">Internal format based on cooperative records. Final statutory statements should be reviewed and adjusted by accountant/compliance before filing.</p>
+
+          <h3 class="screen-only admin-only">Edit Previous Year Balance</h3>
+          <form id="openingBalanceForm" class="opening-balance-form admin-only">
+            <label>
+              Previous year shareholder equity
+              <input id="openingShareholderEquity" name="openingShareholderEquity" type="number" min="0" step="1" />
+            </label>
+            <label>
+              Previous year retained earnings
+              <input id="openingRetainedEarnings" name="openingRetainedEarnings" type="number" step="1" />
+            </label>
+            <label>
+              Opening bank balance
+              <input id="openingBankBalance" name="openingBankBalance" type="number" min="0" step="1" />
+            </label>
+            <button class="secondary-action" type="submit">Save Opening Balance</button>
+          </form>
+
+          <div class="accounting-print-block user-visible-report">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Monthly Deposit and Penalty Statement</h3>
+            <table class="document-table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Deposit</th>
+                  <th>Late / Penalty</th>
+                </tr>
+              </thead>
+              <tbody id="depositPenaltyFineRows"></tbody>
+            </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block user-visible-report">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Absent Statement</h3>
+            <table class="document-table">
+              <thead>
+                <tr>
+                  <th>Deposit Shareholder</th>
+                  <th>Account</th>
+                  <th>Monthly Deposit</th>
+                  <th>Absent Months</th>
+                  <th>Absent Date(s)</th>
+                  <th>Month List</th>
+                </tr>
+            </thead>
+            <tbody id="absentStatementRows"></tbody>
+          </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block user-visible-report">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Month-wise Absent Update</h3>
+            <table class="document-table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Absent Date</th>
+                  <th>Absent Count</th>
+                  <th>Absent / Unpaid Members</th>
+                </tr>
+              </thead>
+              <tbody id="absentMonthRows"></tbody>
+            </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Balance Sheet / Statement of Financial Position</h3>
+            <table class="document-table">
+              <tbody id="balanceSheetRows"></tbody>
+            </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Trial Balance</h3>
+            <table class="document-table">
+              <thead>
+                <tr>
+                  <th>Account Head</th>
+                  <th>Debit</th>
+                  <th>Credit</th>
+                </tr>
+              </thead>
+              <tbody id="trialBalanceRows"></tbody>
+            </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Admin Wrong Entry Statement</h3>
+            <table class="document-table">
+              <thead>
+                <tr>
+                  <th>Check Point</th>
+                  <th>Debit / Asset</th>
+                  <th>Credit / Source</th>
+                  <th>Admin Note</th>
+                </tr>
+              </thead>
+              <tbody id="wrongEntryRows"></tbody>
+            </table>
+          </div>
+
+          <div class="accounting-print-block">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Income Statement / Profit and Loss</h3>
+            <table class="document-table">
+              <tbody id="incomeStatementRows"></tbody>
+            </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Statement of Retained Earnings</h3>
+            <table class="document-table">
+              <tbody id="retainedEarningsRows"></tbody>
+            </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Statement of Shareholder Equity</h3>
+            <table class="document-table">
+              <tbody id="shareholderEquityRows"></tbody>
+            </table>
+            <div class="member-signature-grid"><div>Member Signature</div><div>Prepared By</div><div>Authorized Signature</div></div>
+          </div>
+
+          <div class="accounting-print-block">
+            <div class="print-brand-header"><img src="assets/white-feather-logo.png" alt="White Feathers logo" /><div><strong>White Feathers Saving and Credit Cooperative Society</strong><span>Accounting Report | Issued by Admin</span></div></div>
+            <h3>Member Signature Sheet</h3>
+            <table class="document-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Account</th>
+                  <th>Signature</th>
+                </tr>
+              </thead>
+              <tbody id="memberSignatureRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+
+

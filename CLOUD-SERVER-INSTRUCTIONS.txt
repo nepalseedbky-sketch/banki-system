@@ -1,0 +1,53 @@
+Banki Cloud / Always-On Server Setup
+====================================
+
+Important
+---------
+If this Dell laptop is the server, the app cannot open from other laptops when this Dell laptop is off.
+To use Banki from other laptops when this laptop is off, Banki must run on an always-on cloud server or another computer that never turns off.
+
+What was prepared
+-----------------
+This app now has package.json, so an online Node.js server can start it with:
+
+node server.js
+
+or:
+
+npm start
+
+Files that must be uploaded to the cloud server
+-----------------------------------------------
+Upload the full Banki folder, especially:
+
+- server.js
+- app.js
+- index.html
+- styles.css
+- assets folder
+- data folder
+- package.json
+
+The data folder is the central database.
+It contains White Feathers and Hamro Lagani Kosh records.
+
+Cloud server rule
+-----------------
+Use only one main database location.
+After moving to cloud, everyone should use the cloud link.
+Do not enter new transactions separately on the old laptop copy, otherwise the data will split.
+
+Recommended setup
+-----------------
+1. Create an always-on Node.js hosting/VPS/cloud server.
+2. Upload this whole Banki folder.
+3. Start the server using npm start.
+4. Keep the data folder on permanent/persistent storage.
+5. Share the cloud website link with users.
+
+After this, other laptops can login even when the Dell laptop is off.
+
+Backup reminder
+---------------
+Before uploading, make a backup of the data folder.
+After cloud setup, make regular backups of the cloud data folder.

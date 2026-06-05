@@ -1,0 +1,13 @@
+{
+  "name": "banki-loan-deposit-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Banki loan and deposit system for White Feathers and Hamro Lagani Kosh.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
