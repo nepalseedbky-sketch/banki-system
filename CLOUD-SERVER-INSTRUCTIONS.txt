@@ -47,6 +47,27 @@ Recommended setup
 
 After this, other laptops can login even when the Dell laptop is off.
 
+If Render Opens But Shows No Data
+---------------------------------
+This means Render started with an empty online database or the data folder was not uploaded.
+
+Fix:
+
+1. In GitHub, confirm the repository contains:
+   - data/banki-db.json
+   - data/hamro-lagani-kosh-db.json
+   - data/member-files
+   - data/member-files-hamro-lagani-kosh
+
+2. Upload/replace the latest server.js from this laptop.
+
+3. In Render, open the Banki service and click:
+   Manual Deploy > Deploy latest commit
+
+4. After deploy, open the Render link again.
+
+The server has a safety check: if Render's online database is empty, it copies the uploaded data folder into Render's persistent disk.
+
 Backup reminder
 ---------------
 Before uploading, make a backup of the data folder.

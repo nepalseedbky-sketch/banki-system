@@ -544,6 +544,29 @@ function companyConfig(companyKey = "white-feathers") {
   return companies[companyKey] || companies["white-feathers"];
 }
 
+function readJsonFileSafe(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf8").replace(/^\uFEFF/, ""));
+  } catch (error) {
+    return null;
+  }
+}
+
+function recordCount(data) {
+  if (!data || typeof data !== "object") {
+    return 0;
+  }
+
+  return [
+    data.customers,
+    data.transactions,
+    data.loanApplications,
+    data.absentRecords,
+    data.expenses,
+    data.journals
+  ].reduce((sum, records) => sum + (Array.isArray(records) ? records.length : 0), 0);
+}
+
 function ensureCompanyDb(companyKey = "white-feathers") {
   const config = companyConfig(companyKey);
   if (!fs.existsSync(dataDir)) {
@@ -561,9 +584,15 @@ function ensureCompanyDb(companyKey = "white-feathers") {
       }
     }[companyKey];
 
-    if (sourceConfig && fs.existsSync(sourceConfig.dbPath) && !fs.existsSync(config.dbPath)) {
-      fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
-      fs.copyFileSync(sourceConfig.dbPath, config.dbPath);
+    if (sourceConfig && fs.existsSync(sourceConfig.dbPath)) {
+      const sourceDb = readJsonFileSafe(sourceConfig.dbPath);
+      const targetDb = fs.existsSync(config.dbPath) ? readJsonFileSafe(config.dbPath) : null;
+      const sourceRecords = recordCount(sourceDb);
+      const targetRecords = recordCount(targetDb);
+      if (!fs.existsSync(config.dbPath) || (targetRecords === 0 && sourceRecords > 0)) {
+        fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
+        fs.copyFileSync(sourceConfig.dbPath, config.dbPath);
+      }
     }
 
     if (sourceConfig && fs.existsSync(sourceConfig.memberFilesDir) && !fs.existsSync(config.memberFilesDir)) {
